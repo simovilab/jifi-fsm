@@ -1,0 +1,87 @@
+\begin{tikzpicture}[
+        >=Latex,
+        font=\sffamily,
+        node distance=11mm and 20mm,
+        every node/.style={align=center},
+        state/.style={
+                rectangle,
+                rounded corners=2pt,
+                draw=blue!50!black,
+                very thick,
+                minimum width=28mm,
+                minimum height=8mm,
+                fill=blue!6,
+                text=black
+            },
+        terminal/.style={
+                circle,
+                draw=black,
+                very thick,
+                fill=black,
+                inner sep=0pt,
+                minimum size=4.5mm
+            },
+        trans/.style={
+                ->,
+                very thick,
+                draw=black!75
+            },
+        lab/.style={
+                font=\footnotesize\sffamily,
+                fill=white,
+                inner sep=1pt,
+                text=black!85
+            }
+    ]
+
+    % Main chain of states
+    \node[terminal] (start) {};
+    \node[state, right=of start] (requested) {REQUESTED};
+    \node[state, right=of requested] (validated) {VALIDATED};
+    \node[state, right=of validated] (initialized) {INITIALIZED};
+    \node[state, right=of initialized] (confirmed) {CONFIRMED};
+    \node[state, right=of confirmed] (tracking) {TRACKING};
+    \node[state, right=of tracking] (inprogress) {IN\_PROGRESS};
+    \node[state, below=18mm of inprogress] (nosignal) {NO\_SIGNAL};
+    \node[state, above=18mm of inprogress] (completed) {COMPLETED};
+    \node[state, right=22mm of inprogress] (interrupted) {INTERRUPTED};
+    \node[state, below=18mm of interrupted] (shortturned) {SHORT\_TURNED};
+    \node[state, below=18mm of requested] (cancelled) {CANCELLED};
+    \node[terminal, right=16mm of completed] (endtop) {};
+    \node[terminal, right=16mm of interrupted] (endmid) {};
+    \node[terminal, right=16mm of shortturned] (endbot) {};
+    \node[terminal, below=18mm of nosignal] (endns) {};
+    \node[terminal, below=18mm of cancelled] (endcancel) {};
+
+    % Forward progression
+    \draw[trans] (start) -- node[lab,above] {run\_requested} (requested);
+    \draw[trans] (requested) -- node[lab,above] {run\_validated} (validated);
+    \draw[trans] (validated) -- node[lab,above] {run\_initialized} (initialized);
+    \draw[trans] (initialized) -- node[lab,above] {run\_confirmed} (confirmed);
+    \draw[trans] (confirmed) -- node[lab,above] {run\_tracking\_started} (tracking);
+    \draw[trans] (tracking) -- node[lab,above] {run\_started} (inprogress);
+
+    % Failure/cancellation transitions
+    \draw[trans] (requested) -- node[lab,left] {[request\_failed]} (cancelled);
+    \draw[trans] (validated) |- node[lab,pos=0.25,right] {[validation\_failed]} (cancelled);
+    \draw[trans] (initialized) |- node[lab,pos=0.25,right] {[initialization\_failed]} (cancelled);
+    \draw[trans] (confirmed) |- node[lab,pos=0.25,right] {[confirmation\_failed]} (cancelled);
+    \draw[trans] (tracking) |- node[lab,pos=0.25,right] {[tracking\_failed]} (cancelled);
+
+    % In-progress outcomes
+    \draw[trans] (inprogress) -- node[lab,left] {run\_completed} (completed);
+    \draw[trans] (inprogress) -- node[lab,above] {run\_interrupted} (interrupted);
+    \draw[trans] (inprogress) -- node[lab,left] {run\_tracking\_lost} (nosignal);
+    \draw[trans] (inprogress) -- node[lab,right,pos=0.35] {run\_short\_turned} (shortturned);
+
+    % No signal transitions
+    \draw[trans] (nosignal) -- node[lab,left] {run\_tracking\_restored} (inprogress);
+    \draw[trans] (nosignal) -- node[lab,right] {run\_tracking\_expired} (endns);
+
+    % Terminal transitions
+    \draw[trans] (completed) -- (endtop);
+    \draw[trans] (interrupted) -- (endmid);
+    \draw[trans] (shortturned) -- (endbot);
+    \draw[trans] (cancelled) -- (endcancel);
+
+\end{tikzpicture}
