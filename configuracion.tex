@@ -10,8 +10,11 @@
 
 % Para poner código
 \usepackage{minted}
-\usemintedstyle{friendly}
 \setminted{
     fontsize=\footnotesize,
-    linenos,
+    numbers=left,
+    breaklines=true,
+    frame=lines,
 }
+
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}

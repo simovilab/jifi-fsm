@@ -8,7 +8,7 @@
 % Tipo de documento
 \documentclass{jornadas}
 
-\usepackage[text=Borrador, colorspec=0.96]{draftwatermark}
+% \usepackage[text=Borrador, colorspec=0.96]{draftwatermark}
 
 % A. Paquetes especiales
 % Paquetes y definiciones que no están incluidos 
@@ -19,10 +19,10 @@
 \input{acronimos}
 
 % B. Título del artículo
-\titulo{Modelos de máquinas de estado para procesamiento de datos en tiempo real del transporte público}
+\titulo{Diseño de un artefacto \textit{statechart} para la orquestación del procesamiento de datos en tiempo real del transporte público}
 
 % Título traducido al inglés
-\thetitle{State Machine Model for Real-Time Data Processing of Public Transportation}
+\thetitle{Design of a \textit{Statechart} Artifact for Orchestrating Real-Time Data Processing in Public Transportation}
 
 % B. Autor(a)(es) del artículo
 % Todos los nombres incluyen dos apellidos,
@@ -63,11 +63,13 @@
 \section*{Resumen}
 %%%%%%%%
 
-Los datos en tiempo real del transporte público incluyen información de rastreo y telemetría proveniente tanto de los vehículos como de la infraestructura, con varios usos previstos. Por un lado, pueden ser utilizados para proveer información a las personas usuarias del servicio, por ejemplo, la estimación actualizada de tiempos de llegada a las paradas. Por otro lado, pueden ser usados para las gestiones operativas y de regulación, como la emisión de alertas por anomalías o el control del apego a los horarios establecidos. Para aprovechar los datos de forma eficaz, sin embargo, es necesaria una gestión estratégica de su procesamiento que tome en cuenta la interrelación que existe entre los parámetros operativos (rutas, viajes, horarios, vehículos, etc.), los componentes de la arquitectura del sistema (ingesta, procesamiento, almacenamiento, etc.) y los canales de distribución de la información (APIs, bases de datos, etc.).
+Los datos en tiempo real del transporte público incluyen información de rastreo y telemetría proveniente tanto de los vehículos como de la infraestructura, y son esenciales tanto para proveer información a los usuarios del servicio --por ejemplo, la estimación actualizada de tiempos de llegada a las paradas-- como para las gestiones operativas y regulatorias --por ejemplo, la emisión de alertas por detección de anomalías o el control del apego a los horarios establecidos--.
 
-Este artículo propone máquinas de estados finitos (FSM, \textit{Finite State Machine}) como modelos de un ``viaje'' o ``carrera'', entendido como el proceso central de la operación dinámica del transporte público. Estos modelos ofrecen claridad conceptual para el diseño de la arquitectura del sistema y simplifican su implementación, ya que definen todos los comportamientos en términos de transiciones, estados, eventos, validaciones y acciones, en lugar de tener lógicas individualizadas para cada proceso. Cada uno de estos aspectos es definido previamente con criterio experto de la operación del transporte público.
+Los sistemas actuales tienden a implementar operaciones lógicas individualizadas para cada proceso, lo que dificulta la orquestación del procesamiento de los datos cuando hay decenas o cientos de procesos concurrentes. Esto es particularmente relevante en el transporte público, donde, además, es necesaria la consistencia entre los parámetros operativos (rutas, viajes, horarios, vehículos, etc.), los componentes de la arquitectura del sistema (ingesta, procesamiento, memoria, almacenamiento, etc.), los canales de distribución de la información (APIs, etc.), las partes interesadas (usuarios, operadores, reguladores, etc.) y las especificaciones de datos de entrada y salida.
 
-Con este enfoque, la inclusión de nuevos estados y transiciones, cuando la complejidad del sistema crezca, resulta considerablemente más sencilla, ya que consiste solamente en la redefinición de la máquina de estados y no en una modificación de la estructura del código que da soporte al sistema. Esto implica la posibilidad de la modificación ``en caliente'' (con el sistema en funcionamiento) de la máquina de estados --es decir, la lógica de procesamiento de los datos-- sin necesidad de detener el sistema para hacer cambios en su código.
+Este artículo propone un modelo teórico con máquinas de estados finitos tipo \textit{statecharts} para describir el ciclo de vida de un ``viaje'' o ``carrera'', entendido como el proceso central de la operación dinámica del transporte público, y las secuencias de eventos operativos dentro de un viaje, tales como la llegada y salida de las paradas o los cambios en la ocupación del vehículo. El vocabulario es compatible con el estándar \textit{de facto} GTFS para la publicación de datos abiertos. La descripción es formalizada en el formato SCXML. El modelo propuesto ofrece claridad conceptual para el diseño de la arquitectura del sistema y simplifica su implementación por ser un un artefacto generalizable y no limitado a tecnologías o contextos específicos.
+
+Finalmente, el artículo discute la implementación del modelo en la arquitectura de un sistema de procesamiento de datos en tiempo real para el servicio de buses del campus de la Universidad de Costa Rica y el análisis de escenarios operativos representativos.
 
 \newpage
 
@@ -77,32 +79,30 @@ Con este enfoque, la inclusión de nuevos estados y transiciones, cuando la comp
 
 {\itshape
 
-    Real-time public transportation data include tracking and telemetry information from both vehicles and infrastructure, with several intended uses. On the one hand, they can be used to provide information to users, for example, updated estimates of arrival times at stops. On the other hand, they can be used for operational and regulatory tasks, such as issuing alerts for anomalies or monitoring adherence to established schedules. To take full advantage of the data effectively, however, strategic processing management is required, taking into account the interrelationship among operational parameters (routes, trips, schedules, vehicles, etc.), system architecture components (ingestion, processing, storage, etc.), and information distribution channels (APIs, databases, etc.).
+    Real-time public transportation data include tracking and telemetry information from both vehicles and infrastructure, and are essential both for providing information to service users ---for example, updated estimates of arrival times at stops--- and for operational and regulatory management ---for example, issuing alerts for anomaly detection or monitoring adherence to established schedules---.
 
-    This article proposes finite state machines (FSMs, \textit{Finite State Machine}) as models of a ``trip'' or ``run'', understood as the central process of the dynamic operation of public transportation. These models provide conceptual clarity for system architecture design and simplify implementation, since they define all behavior in terms of transitions, states, events, validations, and actions, instead of having individualized logic for each process. Each of these aspects is defined beforehand using expert knowledge of public transportation operations.
+    Current systems tend to implement individualized logic operations for each process, which makes it difficult to orchestrate data processing when there are tens or hundreds of concurrent processes. This is particularly relevant in public transportation, where consistency is also required among operational parameters (routes, trips, schedules, vehicles, etc.), system architecture components (ingestion, processing, memory, storage, etc.), information distribution channels (APIs, etc.), stakeholders (users, operators, regulators, etc.), and input and output data specifications.
 
-    With this approach, adding new states and transitions as the system grows in complexity becomes considerably easier, since it only requires redefining the state machine rather than modifying the structure of the code that supports the system. This makes it possible to modify the state machine ---that is, its data-processing logic--- "on the fly" (while the system is running) without needing to stop the system to make changes to its code.
+    This article proposes a theoretical model using \textit{statechart}-type finite state machines to describe the lifecycle of a ``trip'' or ``run'', understood as the central process of the dynamic operation of public transportation, and the sequences of operational events within a trip, such as arrivals and departures at stops or changes in vehicle occupancy. The vocabulary is compatible with the \textit{de facto} GTFS standard for open data publication. The description is formalized in SCXML format. The proposed model offers conceptual clarity for system architecture design and simplifies its implementation by being a generalizable artifact not limited to specific technologies or contexts.
+
+    Finally, the article discusses the implementation of the model in the architecture of a real-time data processing system for the bus service of the Universidad de Costa Rica campus and the analysis of representative operational scenarios.
 
 }
 %%%%%%%%
 \section{Introducción}
 %%%%%%%%
 
-Un mejor transporte público es uno de los principales mecanismos disponibles para mejorar la crisis de movilidad que atraviesa Costa Rica \cite{mopt2020sitgam}. Uno de los resultados esperados es la atracción de nuevos usuarios que satisfagan sus necesidades de transporte al mismo tiempo que descongestionan el tráfico de vehículos particulares \cite{ceder2020urban}.
+Un mejor transporte público es uno de los principales mecanismos disponibles para mejorar la crisis de movilidad que atraviesa Costa Rica \cite{mopt2020sitgam}. Un resultado esperado del mejoramiento del servicio es la atracción de nuevos usuarios que satisfagan sus necesidades de transporte en otras modalidades de movilidad y descongestionen el tráfico de vehículos particulares \cite{ceder2020urban}.
 
-Para alcanzar ese objetivo, es necesario brindar un servicio confiable y una información amplia y precisa que facilite la experiencia de los pasajeros. En ambos escenarios, los Sistemas Inteligentes de Transporte Público (SITP) ofrecen oportunidades de aprovechamiento significativas, utilizando como base la digitalización de los servicios de información \cite{allam2019big}.
+Para alcanzar ese objetivo, es necesario brindar un servicio confiable con información amplia y precisa que facilite la experiencia de los pasajeros. En ambos escenarios, los Sistemas Inteligentes de Transporte Público (SITP) ofrecen oportunidades de aprovechamiento significativas, utilizando como base la masiva digitalización de los servicios de información \cite{allam2019big}.
 
-Específicamente, las tecnologías digitales aplicadas al transporte público permiten mejorar la confiabilidad del servicio al facilitar, por ejemplo, las acciones correctivas de parte de las agencias proveedoras del servicio en su operación diaria. Igualmente, permiten la distribución de información en tiempo real relevante para el uso del servicio a los pasajeros, el cual ha demostrado ser uno de los factores de más peso en la elección del servicio. Este último factor explica en parte la fortaleza de modalidades de transporte por medio de aplicaciones móviles, como Uber o Didi, que ofrecen una experiencia diferenciada de información para sus usuarios.
+Específicamente, las tecnologías digitales aplicadas al transporte público permiten mejorar la gestión del servicio al facilitar, por ejemplo, las acciones correctivas de parte de las agencias proveedoras en su operación diaria. Igualmente, permiten la distribución de información relevante en tiempo real a los pasajeros para el uso del servicio, el cual ha demostrado ser uno de los factores de más peso para la elección del transporte público y la satisfacción con el mismo \cite{brakewood2019literature}. Este último factor explica en parte la fortaleza de modalidades de movilidad por medio de aplicaciones móviles, como Uber o Didi, que ofrecen una experiencia diferenciada de información para sus usuarios.
 
-Un reto importante de cualquier arquitectura orientada a eventos es la ingesta de los datos que satisfacen las cinco ``V'' de los datos masivos (\textit{big data}): volumen, velocidad, variedad, veracidad y valor. El transporte público es un caso típico de este escenario \cite{zhu2019big}, en donde crear orden a partir de estos datos y además proveer información relevante de forma instantánea es un desafío.
+El modelo teórico propuesto actúa como un puente entre la ingesta de datos de rastreo y telemetría y la información que cada una de las partes interesadas requiere, como pasajeros y agencias proveedores del servicio, por ejemplo. Este modelo conceptual orienta la implementación del sistema y permite un crecimiento ordenado de la complejidad operativa, agregando nuevas funcionalidades, flujos de datos y canales de comunicación conforme se necesiten.
 
-El modelo propuesto como máquina de estados finitos actúa como un puente entre la ingesta de datos de rastreo y telemetría y la información que cada una de las partes interesadas requiere (pasajeros y agencias proveedores del servicio, por ejemplo). Este modelo conceptual orienta la implementación del sistema y permite un crecimiento ordenado de la complejidad operativa, agregando nuevas funcionalidades, flujos de datos y canales de comunicación conforme se necesiten.
+Una consecuencia relevante de este modelo es la posibilidad de generar ``historias'', ``trazas'' o bitácoras de cada viaje, producto del recuento de las transiciones de estado realizadas en todo su ciclo de vida. Esto tiene un alto valor para realizar auditorías técnicas y operativas del servicio. Estas transiciones anotadas son sencillas y naturales de obtener en el caso de una máquina de estados finitos.
 
-Otra consecuencia relevante de este modelo es la posibilidad de generar ``historias'' o bitácoras de cada viaje, producto del recuento de las transiciones de estado realizadas en todo su ciclo de vida. Esto tiene un alto valor para realizar auditorías técnicas y operativas del servicio. También conocidos como ``trazas'', estas transiciones anotadas son sencillas y naturales de obtener en el caso de una máquina de estados finitos.
-
-Los ejemplos provistos provienen del plan piloto del sistema de información para el servicio de buses en el campus central de la Universidad de Costa Rica (UCR), desarrollado por el Laboratorio de Sistemas Inteligentes de Movilidad (SIMOVI) de la Escuela de Ingeniería Eléctrica y la Oficina de Servicios Generales (OSG) de la UCR, en asociación con otras instancias internas y externas.
-
-El resto del artículo está ordenado de la siguiente forma: la sección \ref{S:metodologia} presenta los principios de diseño, la sección \ref{S:modelo} detalla los componentes del modelo, la sección \ref{S:implementacion} explica la implementación del sistema y sus resultados y, finalmente, la sección \ref{S:conclusiones} presenta las conclusiones.
+El resto del artículo está ordenado de la siguiente forma: la sección \ref{S:metodologia} define los requisitos de diseño, la sección \ref{S:modelo} detalla los componentes del modelo, la sección \ref{S:implementacion} explica la implementación del sistema y su validación y, finalmente, la sección \ref{S:conclusiones} presenta las conclusiones.
 
 %%%%%%%%
 \section{Metodología}
@@ -111,105 +111,106 @@ El resto del artículo está ordenado de la siguiente forma: la sección \ref{S:
 
 Esta propuesta está desarrollada siguiendo los mismos principios de diseño de arquitecturas tecnológicas presentados en \cite{abarca2024sistema} y en \cite{abarca2024system}. Estos principios buscan la \textbf{interoperabilidad}, con el fin de ser compatibles con estándares y arquitecturas internacionales, la \textbf{neutralidad tecnológica}, para evitar el \textit{vendor lock-in} (uso restringido o propietario de una tecnología o servicio) y, finalmente, la \textbf{unicidad de la información} del sistema desde el punto de vista de las personas usuarias, para evitar el fraccionamiento y la inconsistencia de los datos. En el caso de Costa Rica, la ausencia de este último elemento es crítica \cite{abarca2024estudio}.
 
-La implementación está hecha sobre la base del sistema de recolección en tiempo real de datos de telemetría y rastreo en el transporte público presentado en \cite{abarca2024recoleccion}, y el concentrador de datos en tiempo real para servicios de información en el transporte público presentado en \cite{abarca2024concentrador}.
+La implementación está hecha sobre la base del sistema de recolección en tiempo real de datos de telemetría y rastreo en el transporte público presentado en \cite{abarca2024recoleccion}, denominado Databús, y el concentrador de datos en tiempo real para servicios de información en el transporte público presentado en \cite{abarca2024concentrador}, denominado Infobús.
 
-\paragraph{Sobre las máquinas de estados}
+\subsection{Adopción de la especificación de datos GTFS}
 
-Las máquinas de estados finitos (FSM) son modelos matemáticos que representan sistemas con un número finito de estados y transiciones entre esos estados, basados en eventos o condiciones \cite{schneider2005state}.
+Para satisfacer el requisito de interoperabilidad, es pertinente procurar compatibilidad con los datos GTFS (\textit{General Transit Feed Specification}), un formato estándar para la representación de información sobre los servicios de transporte público, incluyendo horarios, rutas, paradas y otros elementos relevantes \cite{jaffe2017gtfs} de amplia aplicación a nivel mundial. La adopción de GTFS en el modelo propuesto ofrece un vocabulario común para describir los elementos operativos. Es importante destacar que \textit{Transmodel} es otro modelo considerablemente más extenso para el dominio general del transporte público \cite{buzna2023enabling}, pero su adopción es más limitada, así que no será considerada en esta propuesta.
 
-\begin{figure}[H]
-    \centering
-    \begin{tikzpicture}
-        \draw
-        (0,0) node(N0)[align=center]{\faIcon{circle} \\ Inicio}
-        (4,0) node(N1)[align=center]{\faIcon[regular]{circle} \\ Estado 1}
-        (8,0) node(N2)[align=center]{\faIcon[regular]{circle} \\ Estado 2}
-        (12,0) node(N3)[align=center]{\faIcon[regular]{circle} \\ Estado 3}
-        (16,0) node(N4)[align=center]{\faIcon{circle} \\ Final}
-        ;
-        \path
-        (N0) edge[-latex] node[above]{Transición} (N1)
-        (N1) edge[-latex] node[above]{Transición} (N2)
-        (N2) edge[-latex] node[above]{Transición} (N3)
-        (N1) edge[bend left=30,-latex] node[above]{Transición} (N3)
-        (N3) edge[bend left=30,-latex] node[below]{Transición} (N2)
-        (N3) edge[-latex] node[above]{Transición} (N4)
-        ;
-    \end{tikzpicture}
-    \caption{Ejemplo básico de una máquina de estados.}
-    \label{F:servidor_MCP}
-\end{figure}
+GTFS, por su origen y uso primario, cubre solamente los datos de interés para los pasajeros, y no necesariamente incluye los datos operativos que son de relevantes para otras partes interesadas. Sin embargo, ampliamos en algunos casos la información adicional relevante para la operación del sistema, como la disponibilidad de vehículos o la asignación de conductores a los viajes, por ejemplo, que es una necesidad operativa común en el transporte público.
 
-\paragraph{Sobre los datos GTFS}
+\subsection{Uso de modelos de máquinas de estados finitos}
 
-Los datos GTFS (\textit{General Transit Feed Specification}) son un formato estándar para la representación de información sobre servicios de transporte público, incluyendo horarios, rutas, paradas y otros elementos relevantes \cite{jaffe2017gtfs}. En esta propuesta utilizamos estos datos como la base para la descripción del funcionamiento del propio sistema de transporte público y su posterior integración con los modelos de máquinas de estados finitos.
+Las máquinas de estados finitos (FSM, \textit{Finite State Machine}) son modelos matemáticos que representan sistemas con un número finito de estados y transiciones entre esos estados, basados en eventos o condiciones \cite{schneider2005state}. Así, por ejemplo, cuando un evento $\alpha$ ocurre en el estado $A$, y si la condición $C$ es verdadera en ese momento, el sistema transiciona al estado $B$ y realiza la acción $D$.
 
-GTFS, por su origen y uso primario, cubre solamente los datos de interés para los pasajeros, y no necesariamente los datos operativos que son de interés para las agencias proveedoras del servicio o el mismo sistema de procesamiento de datos. Sin embargo, ampliamos en algunos casos la información adicional relevante para la operación del sistema, como la disponibilidad de vehículos o la asignación de conductores a los viajes, por ejemplo.
+El trabajo seminal de \cite{harel1987statecharts} define los \textit{statecharts} como una extensión de las máquinas de estados finitos que permiten modelar \textit{sistemas reactivos}, incluyendo la capacidad de representar estados anidados, concurrencia, independencia y ortogonalidad, entre otros elementos que permiten modelar sistemas con una complejidad operativa mayor, como es el caso del transporte público.
+
+El formato SCXML (\textit{State Chart XML}) es un estándar para la representación de máquinas de estados finitos tipo \textit{statecharts} en formato XML, lo que facilita su implementación en sistemas informáticos \cite{w3c2015scxml}. Este trabajo ofrece una descripción formal del modelo propuesto utilizando este formato.
 
 %%%%%%%%
-\section{Modelos de máquinas de estados finitos}
+\section{Análisis de las carreras del transporte público con máquinas de estados finitos}
 %%%%%%%%
 \label{S:modelo}
 
-En el ciclo operativo diario del transporte público, el elemento central de su dinámica son los viajes (o carreras) que realizan los vehículos para ofrecer el servicio. Para modelar los viajes son definidos dos procesos básicos:
+En el ciclo operativo diario del transporte público, el elemento central de su dinámica son los viajes (o carreras) que realizan los vehículos para ofrecer el servicio. Para modelar los viajes son definidos dos procesos básicos anidados:
 
 \begin{description}
-    \item[Modelo del ciclo de vida del viaje] Incluye el registro del viaje en el sistema, su progreso y su finalización, resultado de la interacción entre los operadores que envían manualmente instrucciones, los sensores de rastreo y telemetría y el sistema.
-    \item[Modelo del progreso del viaje] Incluye los eventos operativamente relevantes dentro del progreso del viaje, tales como las llegadas y salidas de las paradas.
+    \item[Modelo del ciclo de vida del viaje] Incluye el registro del viaje en el sistema, su progreso y su finalización, resultado de la interacción entre los operadores que envían manualmente instrucciones, los sensores de telemetría y el sistema.
+    \item[Modelo del progreso del viaje] Incluye los eventos concurrentes que son operativamente relevantes dentro del progreso del viaje, tales como las llegadas y salidas de las paradas, cambios en la ocupación del vehículo y otros.
 \end{description}
+
+En el formato SCXML, el modelo del ciclo de vida del viaje es un proceso ``exterior'' que incluye el proceso ``interior'' del progreso del viaje, el cual ocurre durante el estado de \texttt{IN\_PROGRESS} del ciclo de vida del viaje. La estructura básica es la siguiente:
+
+\begin{minted}{xml}
+<?xml version="1.0" encoding="UTF-8"?>
+<scxml xmlns="http://www.w3.org/2005/07/scxml"
+       version="1.0"
+       initial="REQUESTED"
+       datamodel="ecmascript">
+    <state id="REQUESTED">
+        <transition event="validate_run"  target="VALIDATED"/>
+        <transition event="run_rejected"  target="CANCELED"/>
+    </state>
+    <!-- Otros estados del modelo de ciclo de vida del viaje -->
+    <parallel id="IN_PROGRESS">
+        <!-- Procesos paralelos dentro del modelo de progreso del viaje -->
+    </parallel>
+    <!-- Otros estados del modelo de ciclo de vida del viaje -->
+</scxml>    
+\end{minted}
 
 \subsection{Modelo del ciclo de vida del viaje}
 
-La mayoría de las partes interesadas en el sistema, incluyendo los pasajeros, las agencias proveedoras del servicio, los reguladores y otros, tienen interés en el ciclo de vida del \textit{viaje}, ya que es el proceso central de la operación dinámica del transporte público. Por esta razón, el modelo del ciclo de vida del viaje es el modelo ``exterior'' que engloba al modelo del progreso del viaje descrito más adelante.
+A continuación, como ejemplo, está la descripción de los estados del ciclo de vida del viaje en la fase de inicialización, junto con su representación aproximada en SCXML.
 
-Los estados del modelo del ciclo de vida del viaje son definidos en varias etapas:
+En \texttt{REQUESTED}, una solicitud de viaje ha sido registrada en la base de datos del sistema, pero aún no ha sido validada por la agencia operadora. Luego, en \texttt{VALIDATED} la solicitud de viaje ha sido validada por la agencia operadora en función de los datos de referencia GTFS y de los datos en tiempo real disponibles, pero no ha sido inicializado. Seguidamente, en \texttt{INITIALIZED} los datos del viaje han sido registrados en el sistema y el viaje ha sido inicializado, es decir, están cargados los datos necesarios para el seguimiento en tiempo real, pero está pendiente de confirmación manual de parte del operador (conductor o despachador). Como paso siguiente, en \texttt{CONFIRMED} el viaje ha sido confirmado por el operador, pero no implica que el viaje está en progreso. En \texttt{TRACKING} los sistemas de rastreo y seguimiento del viaje están activos, pero el viaje no necesariamente ha iniciado su progreso, es decir, el vehículo aún no ha salido de la parada inicial.
 
-\subsubsection{Estados del ciclo de vida del viaje}
+\inputminted[firstline=6, lastline=25]{xml}{src/run.xml}
 
-\paragraph{Inicialización del viaje}
+Luego de la iniciación inicia el progreso del viaje. Para entrar en el estado \texttt{IN\_PROGRESS} los datos de rastreo deben confirmar que el viaje ha iniciado su progreso, es decir, el vehículo ha salido de la parada inicial y aún no ha llegado a la parada final. Para la finalización del viaje, en el escenario común, \texttt{COMPLETED} indica que el viaje ha sido completado de forma regular al llegar a la última parada, ya sea por una activación manual o por una detección del sistema. En otros escenarios, \texttt{INTERRUPTED} indica que el viaje fue interrumpido por motivos extraordinarios, incluyendo averías técnicas, emergencias u otros. Con \texttt{NO\_SIGNAL}, el rastreo del vehículo fue perdido temporalmente, pero no es posible asumir todavía la interrupción del viaje. La condición \texttt{SHORT\_TURNED} es la situación en que el viaje no llegó a la última parada pero de forma programada, por motivos operacionales.
 
-En \texttt{REQUESTED}, una solicitud de viaje ha sido registrada en la base de datos del sistema, pero aún no ha sido validada por la agencia operadora. Luego, en \texttt{VALIDATED} la solicitud de viaje ha sido validada por la agencia operadora en función de los datos de referencia GTFS y de los datos en tiempo real disponibles, pero no ha sido inicializado. Seguidamente, en \texttt{INITIALIZED} los datos del viaje han sido registrados en el sistema y el viaje ha sido inicializado, es decir, están cargados los datos necesarios para el seguimiento en tiempo real, pero está pendiente de confirmación manual de parte del operador (conductor o despachador). Como paso siguiente, en \texttt{CONFIRMED} el viaje ha sido confirmado por el operador, pero no implica que el viaje está en progreso. Finalmente, en \texttt{TRACKING} los sistemas de rastreo y seguimiento del viaje están activos, pero el viaje no necesariamente ha iniciado su progreso, es decir, el vehículo aún no ha salido de la parada inicial. Por otra parte, \texttt{CANCELED} señala que la ejecución del viaje fue cancelada en cualquier etapa antes de comenzar el progreso.
+\subsection{Modelo del progreso del viaje}
 
-\paragraph{Progreso y finalización del viaje}
+El modelo del progreso del viaje es un proceso ``interior'' del modelo ``exterior'' del ciclo de vida del viaje, y ocurre durante el estado de \texttt{IN\_PROGRESS} del ciclo de vida del viaje. En realidad, se trata de cuatro procesos paralelos que ocurren de forma concurrente durante el progreso del viaje, cada uno con su propia máquina de estados finitos. La estructura de la representación de los procesos paralelos es la siguiente:
 
-Para entrar en el estado \texttt{IN\_PROGRESS} los datos de rastreo deben confirmar que el viaje ha iniciado su progreso, es decir, el vehículo ha salido de la parada inicial y aún no ha llegado a la parada final. En el escenario común, \texttt{COMPLETED} indica que el viaje ha sido completado de forma regular al llegar a la última parada, ya sea por una activación manual o por una detección del sistema. En otros escenarios,\texttt{INTERRUPTED} indica que el viaje fue interrumpido por motivos extraordinarios, incluyendo averías técnicas, emergencias u otros. Con \texttt{NO\_SIGNAL}, el rastreo del vehículo fue perdido temporalmente, pero no es posible asumir todavía la interrupción del viaje. La condición \texttt{SHORT\_TURNED} es la situación en que el viaje no llegó a la última parada pero de forma programada, por motivos operacionales.
+Los cuatro procesos paralelos son: el proceso de relación con las paradas, el proceso de estado de ocupación del vehículo, el proceso de nivel de congestión vehicular y el proceso de adherencia al horario.
 
-\subsubsection{Eventos del ciclo de vida del viaje}
+\subsection{Trazas del viaje}
 
-La transición de un estado a otro está definida por los siguiente eventos del sistema:
+Una de las ventajas de modelar el ciclo de vida del viaje con máquinas de estados finitos es la facilidad para generar trazas o bitácoras de cada viaje. Un ejemplo de la información que se puede incluir en estas trazas está en la tabla \ref{T:traza}.
 
-\paragraph{Inicialización del viaje}
-
-Primeramente, \texttt{RUN\_REQUESTED} es la acción manual del operador para registrar un nuevo viaje en el sistema con los datos requeridos, ya que la realidad operativa del transporte público difícilmente permite hacer una detección automática del inicio de un viaje con estos datos. \texttt{RUN\_VALIDATED} es el evento automático que indica que el viaje ha sido validado por el sistema con los datos de referencia (GTFS). Seguidamente, \texttt{RUN\_INITIALIZED} indica que el viaje ha sido inicializado en el sistema, guardando los datos relevantes en la memoria, esto es, la base de datos de rápido acceso con la realidad operativa del sistema (ver tabla \ref{T:servicios} para detalles de su implementación). En \texttt{RUN\_CONFIRMED\_BY\_OPERATOR} el viaje ha sido confirmado por el operador en el dispositivo cliente (en nuestro caso, una aplicación móvil). Finalmente, \texttt{RUN\_TRACKING\_STARTED} que indica que el rastreo del viaje ha comenzado, es decir, que hay señal de ubicación geográfica GPS recibida y validada. Adicionalmente en esta etapa, \texttt{RUN\_REJECTED} indica que el viaje ha sido rechazado en la etapa de validación y \texttt{RUN\_CANCELED} indica que el viaje ha sido cancelado en cualquier etapa antes de comenzar el progreso.
-
-\paragraph{Progreso y finalización del viaje}
-
-Un evento fundamental realizado automáticamente es \texttt{RUN\_STARTED}, que indica que el viaje ha comenzado su progreso, utilizando criterios como ubicación, velocidad y dirección.
-
-\texttt{RUN\_COMPLETED} es o bien una acción manual del operador o una detección del sistema que indica que el viaje ha sido completado. De forma similar, \texttt{RUN\_INTERRUPTED} es una acción del operador o detección del sistema que indica que el viaje ha sido interrumpido.
-
-
-En operaciones de transporte público, a veces es necesario el evento \texttt{RUN\_SHORT\_TURNED}, que indica que el viaje ha terminado en una parada intermedia, sin representar una interrupción anómala, solo una decisión operativa.
-
-Será común durante la operación la fluctuación de la señal celular, por tanto \texttt{RUN\_TRACKING\_LOST} indica que el rastreo del viaje ha sido perdido, pero continúa en progreso. Luego, \texttt{RUN\_TRACKING\_RESTORED} indica que el rastreo del viaje ha sido restaurado. En algunos casos, \texttt{RUN\_TRACKING\_EXPIRED} indica que el rastreo del viaje ha sido perdido durante un tiempo mayor a un umbral definido.
-
-\subsection{Modelo del progreso del viaje y sus eventos operativos}
-
-El modelo del progreso del viaje es un proceso ``interior'' del modelo ``exterior'' del ciclo de vida del viaje, y ocurre durante el estado de \texttt{IN\_PROGRESS} del ciclo de vida del viaje.
-
-El modelo en máquinas de estado del progreso del viaje tiene los siguientes estados básicos:
-
-\begin{description}
-    \item[\texttt{RUNNING}] El vehículo está caminando.
-    \item[\texttt{STOPPED}] El vehículo está detenido.
-\end{description}
-
-A pesar de la simplicidad del modelo, es posible definir eventos operativos relevantes para la gestión del servicio a partir del análisis en tiempo real de las transiciones de la máquina de estados.
-
-Por ejemplo, la detección de una llegada a una parada se puede definir como la transición de \texttt{RUNNING} a \texttt{STOPPED} seguida de una transición de \texttt{STOPPED} a \texttt{RUNNING} dentro de un umbral de tiempo definido, y con la validación adicional de que el vehículo se encuentra dentro del radio geográfico de la parada.
+\begin{table}[H]
+    \centering
+    \caption{Ejemplo de traza del progreso de un viaje.}
+    \begin{tabular}{lp{11cm}}
+        \toprule
+        \textbf{Fecha y hora}
+         & \textbf{Evento}
+        \\
+        \midrule
+        2026-05-29 08:00:12
+         &
+        El vehículo comienza el viaje.
+        \\
+        2026-05-29 08:04:37
+         &
+        El vehículo llega a la parada A.
+        \\
+        2026-05-29 08:05:58
+         &
+        El nivel de ocupación pasa de vacío a pocos asientos disponibles.
+        \\
+        2026-05-29 08:06:11
+         &
+        El vehículo sale de la parada A.
+        \\
+        \bottomrule
+    \end{tabular}
+    \label{T:traza}
+\end{table}
 
 %%%%%%%%
-\section{Implementación y resultados}
+\section{Implementación}
 %%%%%%%%
 \label{S:implementacion}
 
@@ -291,34 +292,7 @@ La implementación fue realizada utilizando Python como lenguaje de programació
 \end{table}
 
 
-El punto de partida es la definición de las transiciones como objetos de la clase de datos \texttt{Transition}, que tiene un estado inicial, un evento, un estado final, una lista de validaciones (guías) y una lista de acciones.
-
-En Python, fueron definidas una serie de clases para representar los estados, eventos, validaciones y acciones para definir cada transición. Estas clases son: \texttt{RunLifecycleStates}, \texttt{RunLifecycleEvents}, \texttt{RunLifecycleGuards} y \texttt{RunLifecycleActions}.
-
-El flujo de ejecución del sistema es el siguiente: cuando un evento es identificado y es conocido el estado actual, se realiza una búsqueda entre todas las transiciones posibles con esa combinación. En cada una de estas se aplica la validación dada por las guías (\textit{guards}) y si son satisfechas las condiciones se realizan las acciones correspondientes. En el ejemplo fue solamente la actualización de estados, pero puede incluir cualquier otra: publicación de eventos, envío automatizado de correos electrónicos, tareas de análisis de datos, etc.
-
-Un ejemplo de uso en la definición de una transición está mostrada en el siguiente fragmento de código.
-
-\begin{minted}{python}
-TRANSITIONS = [
-    Transition(
-        from_state=RunLifecycleStates.REQUESTED,
-        event=RunLifecycleEvents.RUN_REQUESTED,
-        to_state=RunLifecycleStates.VALIDATED,
-        guards=[
-            RunLifecycleGuards.is_gtfs_valid,
-            RunLifecycleGuards.is_trip_available,
-            RunLifecycleGuards.is_vehicle_available,
-            RunLifecycleGuards.is_operator_available,
-        ],
-        actions=[RunLifecycleActions.update_run_lifecycle_state],
-    ),
-]
-\end{minted}
-
-Nótese que luego de la solicitud de un nuevo viaje, viene la etapa de validación, que en este ejemplo es aplicado con la correspondencia con los datos GTFS (¿la ruta existe, el itinerario existe?, o bien, ¿este viaje no está siendo ejecutado por otro vehículo?) y también con la validación de datos operativos (¿el vehículo y el operador no tienen actualmente asignados otros viajes?).
-
-Esta transición puede ser registrada y anotada la fecha y hora del evento.
+El modelo propuesto fue implementado en el sistema desarrollado por el Laboratorio de Sistemas Inteligentes de Movilidad (SIMOVI) llamado Databús, y validado mediante la observación de escenarios operativos representativos por medio de un simulador de eventos operativos.
 
 %%%%%%%%
 \section{Conclusiones}
@@ -326,8 +300,8 @@ Esta transición puede ser registrada y anotada la fecha y hora del evento.
 \label{S:conclusiones}
 
 \begin{enumerate}
-    \item Una máquina de estados finitos para modelar la dinámica de un viaje en el transporte público es una herramienta útil para el diseño de la arquitectura de un sistema de procesamiento de datos en tiempo real, ya que ofrece claridad conceptual, simplicidad de implementación y facilidad de trazabilidad de los problemas, tanto desde la perspectiva tecnológica como desde la perspectiva operativa del transporte público.
-    \item El modelo permite la fácil reconstrucción de la historia de cada viaje a través del recuento de las transiciones de estado, lo que tiene un alto valor para auditorías técnicas y operativas del servicio, con bitácoras automatizadas que luego pueden ser utilizadas para análisis más sofisticados de datos. El mismo proceso de recolección de la bitácora de cada viaje luego de su finalización puede ser modelado como una máquina de estados finitos.
+    \item Una máquina de estados finitos tipo \textit{statechart} para modelar la dinámica de un viaje en el transporte público es una herramienta útil para el diseño de la arquitectura de un sistema de procesamiento de datos en tiempo real, ya que ofrece claridad conceptual, simplicidad de implementación y facilidad de trazabilidad de los problemas, tanto desde la perspectiva tecnológica como desde la perspectiva operativa del transporte público.
+    \item El modelo permite la fácil reconstrucción de la historia de cada viaje a través del recuento de las transiciones de estado, lo que tiene un alto valor para auditorías técnicas y operativas del servicio, con bitácoras automatizadas que luego pueden ser utilizadas para análisis de datos más sofisticados.
     \item El modelo facilita la expansión de funcionalidades sin comprometer la integridad del sistema. Por ejemplo, si fuera necesario crear un nuevo proceso relacionado con la jornada laboral de un operador, basta con la creación de un nuevo conjunto de estados, eventos, transiciones, etc., mientras que el núcleo del sistema permanece igual.
     \item El modelo permite la creación de visualizaciones de los datos de viaje en la forma de un ``gemelo digital'' que replica los estados internos del sistema. Esto sería particularmente útil y robusto a nivel operativo, porque habilitaría un control más preciso de parte de operadores humanos.
 \end{enumerate}

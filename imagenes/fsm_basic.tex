@@ -1,0 +1,19 @@
+\begin{tikzpicture}
+    \draw
+    (0,0) node(N0)[align=center]{\faIcon{circle} \\ Inicio}
+    (4,0) node(N1)[align=center]{\faIcon[regular]{circle} \\ Estado 1}
+    (8,0) node(N2)[align=center]{\faIcon[regular]{circle} \\ Estado 2}
+    (12,0) node(N3)[align=center]{\faIcon[regular]{circle} \\ Estado 3}
+    (16,0) node(N4)[align=center]{\faIcon{circle} \\ Final}
+    ;
+    \path
+    (N0) edge[-latex] node[above]{Transición} (N1)
+    (N0) edge[-latex] node[below, align=center]{Evento $\alpha$ ($C_1$)} (N1)
+    (N1) edge[-latex] node[above]{Transición} (N2)
+    (N1) edge[-latex] node[below, align=center]{Evento $\beta$ ($C_2$)} (N2)
+    (N2) edge[-latex] node[above]{Transición} (N3)
+    (N1) edge[bend left=30,-latex] node[above]{Transición} (N3)
+    (N3) edge[bend left=30,-latex] node[below]{Transición} (N2)
+    (N3) edge[-latex] node[above]{Transición} (N4)
+    ;
+\end{tikzpicture}

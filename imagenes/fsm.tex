@@ -1,0 +1,80 @@
+\begin{tikzpicture}[
+        font=\sffamily,
+        >=Latex,
+        state/.style={
+                draw=black!65,
+                rounded corners=3pt,
+                fill=blue!6,
+                minimum width=2.35cm,
+                minimum height=0.9cm,
+                align=center,
+                line width=0.8pt
+            },
+        composite/.style={
+                draw=black!70,
+                rounded corners=6pt,
+                fill=gray!7,
+                line width=0.9pt,
+                inner sep=12pt
+            },
+        initial/.style={
+                circle,
+                fill=black,
+                draw=black,
+                minimum size=7pt,
+                inner sep=0pt
+            },
+        final/.style={
+                circle,
+                draw=black,
+                line width=0.8pt,
+                minimum size=12pt,
+                inner sep=0pt,
+                path picture={
+                        \fill[black] (path picture bounding box.center) circle[radius=3pt];
+                    }
+            },
+        transition/.style={
+                ->,
+                line width=0.85pt,
+                draw=black!75,
+                shorten >=2pt,
+                shorten <=2pt
+            },
+        title/.style={
+                font=\sffamily\bfseries,
+                text=black!85,
+                anchor=north west
+            }
+    ]
+
+    % Top-level initial pseudo-state and composite states
+    \node[initial] (topInitial) at (0,0) {};
+
+    % Composite state: First
+    \node[initial] (firstInitial) at (3.2,-0.45) {};
+    \node[state, right=1.0cm of firstInitial] (second) {second};
+    \node[final, right=1.0cm of second] (firstFinal) {};
+    \node[composite, fit=(firstInitial) (second) (firstFinal), minimum width=5.7cm, minimum height=2.15cm] (FirstBox) {};
+    \node[title] at ($(FirstBox.north west)+(0.18,-0.18)$) {First};
+
+    % Composite state: NamedComposite with displayed label
+    \node[initial] (namedInitial) at (3.2,-3.25) {};
+    \node[state, right=1.0cm of namedInitial] (namedSimple) {Another simple};
+    \node[final, right=1.0cm of namedSimple] (namedFinal) {};
+    \node[composite, fit=(namedInitial) (namedSimple) (namedFinal), minimum width=5.7cm, minimum height=2.15cm] (NamedBox) {};
+    \node[title] at ($(NamedBox.north west)+(0.18,-0.18)$) {Another Composite};
+
+    % Top-level transitions
+    \draw[transition] (topInitial) -- (FirstBox.west);
+    \draw[transition] (topInitial) |- (NamedBox.west);
+
+    % Internal transitions for First
+    \draw[transition] (firstInitial) -- (second);
+    \draw[transition] (second) -- (firstFinal);
+
+    % Internal transitions for NamedComposite
+    \draw[transition] (namedInitial) -- (namedSimple);
+    \draw[transition] (namedSimple) -- (namedFinal);
+
+\end{tikzpicture}

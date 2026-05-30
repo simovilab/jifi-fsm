@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<scxml xmlns="http://www.w3.org/2005/07/scxml"
+       version="1.0"
+       initial="REQUESTED"
+       datamodel="ecmascript">
+    <state id="REQUESTED">
+        <transition event="validate_run"  target="VALIDATED"/>
+        <transition event="run_rejected"  target="CANCELED"/>
+    </state>
+    <state id="VALIDATED">
+        <transition event="initialize_run" target="INITIALIZED"/>
+        <transition event="run_rejected"   target="CANCELED"/>
+    </state>
+    <state id="INITIALIZED">
+        <transition event="run_confirmed_by_operator" target="CONFIRMED"/>
+        <transition event="run_rejected"              target="CANCELED"/>
+    </state>
+    <state id="CONFIRMED">
+        <transition event="run_tracking_started" target="TRACKING"/>
+        <transition event="cancel_run"           target="CANCELED"/>
+    </state>
+    <state id="TRACKING">
+        <transition event="run_started" target="IN_PROGRESS"/>
+        <transition event="cancel_run"  target="CANCELED"/>
+    </state>
+    <parallel id="IN_PROGRESS">
+        <!-- Exits from the parallel "in progress" process -->
+        <transition event="complete_run"      target="COMPLETED"/>
+        <transition event="interrupt_run"     target="INTERRUPTED"/>
+        <transition event="short_turn_run"    target="SHORT_TURNED"/>
+        <transition event="run_tracking_lost" target="NO_SIGNAL"/>
+        <!-- Subprocess 1: vehicle stop status -->
+        <state id="VEHICLE_STOP_STATUS" initial="IN_TRANSIT_TO">
+            <state id="IN_TRANSIT_TO">
+                <transition event="vehicle_approaching_stop" target="INCOMING_AT"/>
+            </state>
+            <state id="INCOMING_AT">
+                <transition event="vehicle_stopped_at_stop" target="STOPPED_AT"/>
+            </state>
+            <state id="STOPPED_AT">
+                <transition event="vehicle_departed_stop" target="IN_TRANSIT_TO"/>
+            </state>
+        </state>
+        <!-- Subprocess 2: occupancy status -->
+        <state id="OCCUPANCY_STATUS" initial="MANY_SEATS_AVAILABLE">
+            <transition event="occupancy_update" cond="_event.data.value === 0" target="EMPTY"/>
+            <transition event="occupancy_update" cond="_event.data.value === 1" target="MANY_SEATS_AVAILABLE"/>
+            <transition event="occupancy_update" cond="_event.data.value === 2" target="FEW_SEATS_AVAILABLE"/>
+            <transition event="occupancy_update" cond="_event.data.value === 3" target="STANDING_ROOM_ONLY"/>
+            <transition event="occupancy_update" cond="_event.data.value === 4" target="CRUSHED_STANDING_ROOM_ONLY"/>
+            <transition event="occupancy_update" cond="_event.data.value === 5" target="FULL"/>
+            <transition event="occupancy_update" cond="_event.data.value === 6" target="NOT_ACCEPTING_PASSENGERS"/>
+            <transition event="occupancy_update" cond="_event.data.value === 7" target="NO_DATA_AVAILABLE"/>
+            <transition event="occupancy_update" cond="_event.data.value === 8" target="NOT_BOARDABLE"/>
+            <state id="EMPTY"/>
+            <state id="MANY_SEATS_AVAILABLE"/>
+            <state id="FEW_SEATS_AVAILABLE"/>
+            <state id="STANDING_ROOM_ONLY"/>
+            <state id="CRUSHED_STANDING_ROOM_ONLY"/>
+            <state id="FULL"/>
+            <state id="NOT_ACCEPTING_PASSENGERS"/>
+            <state id="NO_DATA_AVAILABLE"/>
+            <state id="NOT_BOARDABLE"/>
+        </state>
+        <!-- Subprocess 3: congestion level -->
+        <state id="CONGESTION_LEVEL" initial="UNKNOWN_CONGESTION_LEVEL">
+            <transition event="congestion_update" cond="_event.data.value === 'SEVERE_CONGESTION'"      target="SEVERE_CONGESTION"/>
+            <transition event="congestion_update" cond="_event.data.value === 'CONGESTION'"             target="CONGESTION"/>
+            <transition event="congestion_update" cond="_event.data.value === 'STOP_AND_GO'"            target="STOP_AND_GO"/>
+            <transition event="congestion_update" cond="_event.data.value === 'RUNNING_SMOOTHLY'"       target="RUNNING_SMOOTHLY"/>
+            <transition event="congestion_update" cond="_event.data.value === 'UNKNOWN_CONGESTION_LEVEL'" target="UNKNOWN_CONGESTION_LEVEL"/>
+            <transition event="congestion_telemetry_lost"                                               target="UNKNOWN_CONGESTION_LEVEL"/>
+            <state id="UNKNOWN_CONGESTION_LEVEL"/>
+            <state id="RUNNING_SMOOTHLY"/>
+            <state id="STOP_AND_GO"/>
+            <state id="CONGESTION"/>
+            <state id="SEVERE_CONGESTION"/>
+        </state>
+        <!-- Subprocess 4: adherence status -->
+        <state id="ADHERENCE_STATUS" initial="ON_TIME">
+            <transition event="adherence_update" cond="_event.data.value === 'EARLY'"   target="EARLY"/>
+            <transition event="adherence_update" cond="_event.data.value === 'ON_TIME'" target="ON_TIME"/>
+            <transition event="adherence_update" cond="_event.data.value === 'DELAYED'" target="DELAYED"/>
+            <state id="ON_TIME"/>
+            <state id="EARLY"/>
+            <state id="DELAYED"/>
+        </state>
+    </parallel>
+    <state id="NO_SIGNAL">
+        <transition event="run_tracking_restored" target="IN_PROGRESS"/>
+        <transition event="run_tracking_expired"  target="CANCELED"/>
+    </state>
+    <final id="COMPLETED"/>
+    <final id="INTERRUPTED"/>
+    <final id="SHORT_TURNED"/>
+    <final id="CANCELED"/>
+</scxml>
