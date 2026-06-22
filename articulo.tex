@@ -19,10 +19,10 @@
 \input{acronimos}
 
 % B. Título del artículo
-\titulo{Diseño de un artefacto \textit{statechart} para la orquestación del procesamiento de datos en tiempo real del transporte público}
+\titulo{Máquinas de estados finitos para procesamiento de datos en tiempo real del transporte público}
 
 % Título traducido al inglés
-\thetitle{Design of a \textit{Statechart} Artifact for Orchestrating Real-Time Data Processing in Public Transportation}
+\thetitle{Finite state machines for real-time data processing in public transportation}
 
 % B. Autor(a)(es) del artículo
 % Todos los nombres incluyen dos apellidos,
@@ -36,7 +36,7 @@
 % Agregar tantos autores como sea necesario con el comando \autor{nombre}{posición}{institución}{correo}{orcid}
 
 % Palabras clave
-\palabras{máquina de estados finitos, arquitecturas orientadas a eventos, transporte público inteligente}
+\palabras{EDA (arquitecturas orientadas a eventos), FSM (máquinas de estados finitos), GTFS (especificación de datos abiertos de transporte público), IPTS (sistemas inteligentes de transporte público), SCXML (State Chart XML)}
 
 % C. Bibliografía
 % Documento con la bibliografía de este
@@ -63,15 +63,9 @@
 \section*{Resumen}
 %%%%%%%%
 
-Los datos en tiempo real del transporte público incluyen información de rastreo y telemetría proveniente tanto de los vehículos como de la infraestructura, y son esenciales tanto para proveer información a los usuarios del servicio --por ejemplo, la estimación actualizada de tiempos de llegada a las paradas-- como para las gestiones operativas y regulatorias --por ejemplo, la emisión de alertas por detección de anomalías o el control del apego a los horarios establecidos--.
+Los datos en tiempo real del transporte público incluyen información de rastreo y telemetría proveniente tanto de los vehículos como de la infraestructura, y son esenciales para proveer información a los usuarios del servicio y para las gestiones operativas y regulatorias. Para su implementación, los sistemas actuales tienden a implementar operaciones lógicas individualizadas para cada proceso, lo que dificulta la orquestación del procesamiento de los datos cuando hay decenas o cientos de procesos concurrentes
 
-Los sistemas actuales tienden a implementar operaciones lógicas individualizadas para cada proceso, lo que dificulta la orquestación del procesamiento de los datos cuando hay decenas o cientos de procesos concurrentes. Esto es particularmente relevante en el transporte público, donde, además, es necesaria la consistencia entre los parámetros operativos (rutas, viajes, horarios, vehículos, etc.), los componentes de la arquitectura del sistema (ingesta, procesamiento, memoria, almacenamiento, etc.), los canales de distribución de la información (APIs, etc.), las partes interesadas (usuarios, operadores, reguladores, etc.) y las especificaciones de datos de entrada y salida.
-
-Este artículo propone un modelo teórico con máquinas de estados finitos tipo \textit{statecharts} para describir el ciclo de vida de un ``viaje'' o ``carrera'', entendido como el proceso central de la operación dinámica del transporte público, y las secuencias de eventos operativos dentro de un viaje, tales como la llegada y salida de las paradas o los cambios en la ocupación del vehículo. El vocabulario es compatible con el estándar \textit{de facto} GTFS para la publicación de datos abiertos. La descripción es formalizada en el formato SCXML. El modelo propuesto ofrece claridad conceptual para el diseño de la arquitectura del sistema y simplifica su implementación por ser un un artefacto generalizable y no limitado a tecnologías o contextos específicos.
-
-Finalmente, el artículo discute la implementación del modelo en la arquitectura de un sistema de procesamiento de datos en tiempo real para el servicio de buses del campus de la Universidad de Costa Rica y el análisis de escenarios operativos representativos.
-
-\newpage
+Este artículo propone un modelo teórico con máquinas de estados finitos tipo \textit{statecharts} para describir el ciclo de vida de un ``viaje'' (o ``carrera''), entendido como el proceso central de la operación dinámica del transporte público. A partir de aquí es posible obtener las secuencias de eventos operativos dentro de un viaje, tales como la llegada y salida de las paradas o los cambios en la ocupación del vehículo. El vocabulario es compatible con el estándar GTFS para la publicación de datos abiertos. La descripción es formalizada en el formato SCXML. El modelo propuesto ofrece claridad conceptual para el diseño de la arquitectura del sistema y simplifica su implementación por ser un un artefacto generalizable y no limitado a tecnologías o contextos específicos.
 
 %%%%%%%%
 \section*{Abstract}
@@ -79,13 +73,9 @@ Finalmente, el artículo discute la implementación del modelo en la arquitectur
 
 {\itshape
 
-    Real-time public transportation data include tracking and telemetry information from both vehicles and infrastructure, and are essential both for providing information to service users ---for example, updated estimates of arrival times at stops--- and for operational and regulatory management ---for example, issuing alerts for anomaly detection or monitoring adherence to established schedules---.
+    Real-time public transportation data include tracking and telemetry information from both vehicles and infrastructure, and are essential both for providing information to service users and for operational and regulatory management. Current systems tend to implement individualized logic operations for each process, which makes it difficult to orchestrate data processing when there are tens or hundreds of concurrent processes.
 
-    Current systems tend to implement individualized logic operations for each process, which makes it difficult to orchestrate data processing when there are tens or hundreds of concurrent processes. This is particularly relevant in public transportation, where consistency is also required among operational parameters (routes, trips, schedules, vehicles, etc.), system architecture components (ingestion, processing, memory, storage, etc.), information distribution channels (APIs, etc.), stakeholders (users, operators, regulators, etc.), and input and output data specifications.
-
-    This article proposes a theoretical model using \textit{statechart}-type finite state machines to describe the lifecycle of a ``trip'' or ``run'', understood as the central process of the dynamic operation of public transportation, and the sequences of operational events within a trip, such as arrivals and departures at stops or changes in vehicle occupancy. The vocabulary is compatible with the \textit{de facto} GTFS standard for open data publication. The description is formalized in SCXML format. The proposed model offers conceptual clarity for system architecture design and simplifies its implementation by being a generalizable artifact not limited to specific technologies or contexts.
-
-    Finally, the article discusses the implementation of the model in the architecture of a real-time data processing system for the bus service of the Universidad de Costa Rica campus and the analysis of representative operational scenarios.
+    This article proposes a theoretical model using statechart-type finite state machines to describe the lifecycle of a ``trip'' or ``run'', understood as the central process of the dynamic operation of public transportation. From this model it is possible to derive the sequences of operational events within a trip, such as arrivals and departures at stops or changes in vehicle occupancy. The vocabulary is compatible with the GTFS standard for open data publication. The description is formalized in SCXML format. The proposed model offers conceptual clarity for system architecture design and simplifies implementation because it is a generalizable artifact not limited to specific technologies or contexts.
 
 }
 %%%%%%%%
@@ -94,7 +84,7 @@ Finalmente, el artículo discute la implementación del modelo en la arquitectur
 
 Un mejor transporte público es uno de los principales mecanismos disponibles para mejorar la crisis de movilidad que atraviesa Costa Rica \cite{mopt2020sitgam}. Un resultado esperado del mejoramiento del servicio es la atracción de nuevos usuarios que satisfagan sus necesidades de transporte en otras modalidades de movilidad y descongestionen el tráfico de vehículos particulares \cite{ceder2020urban}.
 
-Para alcanzar ese objetivo, es necesario brindar un servicio confiable con información amplia y precisa que facilite la experiencia de los pasajeros. En ambos escenarios, los Sistemas Inteligentes de Transporte Público (SITP) ofrecen oportunidades de aprovechamiento significativas, utilizando como base la masiva digitalización de los servicios de información \cite{allam2019big}.
+Para alcanzar ese objetivo, es necesario brindar un servicio confiable con información amplia y precisa que facilite la experiencia de los pasajeros. En ambos escenarios, los Sistemas Inteligentes de Transporte Público (IPTS) ofrecen oportunidades de aprovechamiento significativas, utilizando como base la masiva digitalización de los servicios de información \cite{allam2019big}.
 
 Específicamente, las tecnologías digitales aplicadas al transporte público permiten mejorar la gestión del servicio al facilitar, por ejemplo, las acciones correctivas de parte de las agencias proveedoras en su operación diaria. Igualmente, permiten la distribución de información relevante en tiempo real a los pasajeros para el uso del servicio, el cual ha demostrado ser uno de los factores de más peso para la elección del transporte público y la satisfacción con el mismo \cite{brakewood2019literature}. Este último factor explica en parte la fortaleza de modalidades de movilidad por medio de aplicaciones móviles, como Uber o Didi, que ofrecen una experiencia diferenciada de información para sus usuarios.
 
@@ -109,26 +99,26 @@ El resto del artículo está ordenado de la siguiente forma: la sección \ref{S:
 %%%%%%%%
 \label{S:metodologia}
 
-Esta propuesta está desarrollada siguiendo los mismos principios de diseño de arquitecturas tecnológicas presentados en \cite{abarca2024sistema} y en \cite{abarca2024system}. Estos principios buscan la \textbf{interoperabilidad}, con el fin de ser compatibles con estándares y arquitecturas internacionales, la \textbf{neutralidad tecnológica}, para evitar el \textit{vendor lock-in} (uso restringido o propietario de una tecnología o servicio) y, finalmente, la \textbf{unicidad de la información} del sistema desde el punto de vista de las personas usuarias, para evitar el fraccionamiento y la inconsistencia de los datos. En el caso de Costa Rica, la ausencia de este último elemento es crítica \cite{abarca2024estudio}.
+Esta propuesta está desarrollada siguiendo los mismos principios de diseño de arquitecturas tecnológicas presentados en \cite{abarca2024sistema} y en \cite{abarca2024system}. Estos principios buscan la \textbf{interoperabilidad}, con el fin de ser compatibles con estándares y arquitecturas internacionales, la \textbf{neutralidad tecnológica}, para evitar el \textit{vendor lock-in} (uso restringido o propietario de una tecnología o servicio) y la \textbf{unicidad de la información} del sistema desde el punto de vista de las personas usuarias, para evitar el fraccionamiento y la inconsistencia de los datos. En el caso de Costa Rica, la ausencia de este último elemento es crítica \cite{abarca2024estudio}.
 
-La implementación está hecha sobre la base del sistema de recolección en tiempo real de datos de telemetría y rastreo en el transporte público presentado en \cite{abarca2024recoleccion}, denominado Databús, y el concentrador de datos en tiempo real para servicios de información en el transporte público presentado en \cite{abarca2024concentrador}, denominado Infobús.
+La implementación está hecha sobre la base del sistema de recolección en tiempo real de datos de telemetría y rastreo en el transporte público presentado en \cite{abarca2024recoleccion}, denominado \textit{Databús}, y el concentrador de datos en tiempo real para servicios de información en el transporte público presentado en \cite{abarca2024concentrador}, denominado \textit{Infobús}.
 
 \subsection{Adopción de la especificación de datos GTFS}
 
-Para satisfacer el requisito de interoperabilidad, es pertinente procurar compatibilidad con los datos GTFS (\textit{General Transit Feed Specification}), un formato estándar para la representación de información sobre los servicios de transporte público, incluyendo horarios, rutas, paradas y otros elementos relevantes \cite{jaffe2017gtfs} de amplia aplicación a nivel mundial. La adopción de GTFS en el modelo propuesto ofrece un vocabulario común para describir los elementos operativos. Es importante destacar que \textit{Transmodel} es otro modelo considerablemente más extenso para el dominio general del transporte público \cite{buzna2023enabling}, pero su adopción es más limitada, así que no será considerada en esta propuesta.
+Para satisfacer el requisito de interoperabilidad, es pertinente asegurar compatibilidad con los datos GTFS (\textit{General Transit Feed Specification}), un formato estándar para la representación de información sobre los servicios de transporte público, incluyendo horarios, rutas, paradas y otros elementos relevantes \cite{jaffe2017gtfs} de amplia aplicación a nivel mundial. La adopción de GTFS en el modelo propuesto ofrece un vocabulario común para describir los elementos operativos. Es importante destacar que \textit{Transmodel} es otro modelo considerablemente más extenso para el dominio general del transporte público \cite{buzna2023enabling}, pero su adopción es más limitada, así que no será considerada en esta propuesta.
 
-GTFS, por su origen y uso primario, cubre solamente los datos de interés para los pasajeros, y no necesariamente incluye los datos operativos que son de relevantes para otras partes interesadas. Sin embargo, ampliamos en algunos casos la información adicional relevante para la operación del sistema, como la disponibilidad de vehículos o la asignación de conductores a los viajes, por ejemplo, que es una necesidad operativa común en el transporte público.
+GTFS, por su origen y uso primario, cubre solamente los datos de interés para los pasajeros, y no necesariamente incluye los datos operativos que son relevantes para otras partes interesadas. Sin embargo, ampliamos en algunos casos la información adicional relevante para la operación del sistema, como la disponibilidad de vehículos o la asignación de conductores a los viajes, por ejemplo, que es una necesidad operativa común en el transporte público.
 
 \subsection{Uso de modelos de máquinas de estados finitos}
 
 Las máquinas de estados finitos (FSM, \textit{Finite State Machine}) son modelos matemáticos que representan sistemas con un número finito de estados y transiciones entre esos estados, basados en eventos o condiciones \cite{schneider2005state}. Así, por ejemplo, cuando un evento $\alpha$ ocurre en el estado $A$, y si la condición $C$ es verdadera en ese momento, el sistema transiciona al estado $B$ y realiza la acción $D$.
 
-El trabajo seminal de \cite{harel1987statecharts} define los \textit{statecharts} como una extensión de las máquinas de estados finitos que permiten modelar \textit{sistemas reactivos}, incluyendo la capacidad de representar estados anidados, concurrencia, independencia y ortogonalidad, entre otros elementos que permiten modelar sistemas con una complejidad operativa mayor, como es el caso del transporte público.
+El trabajo seminal de \cite{harel1987statecharts} define los \textit{statecharts} como una extensión de las máquinas de estados finitos que permiten modelar convenientemente \textit{sistemas reactivos}, es decir, orientados a eventos, incluyendo la capacidad de representar estados anidados, concurrencia, independencia y ortogonalidad, entre otros elementos que permiten modelar sistemas con una complejidad operativa mayor, como es el caso del transporte público.
 
 El formato SCXML (\textit{State Chart XML}) es un estándar para la representación de máquinas de estados finitos tipo \textit{statecharts} en formato XML, lo que facilita su implementación en sistemas informáticos \cite{w3c2015scxml}. Este trabajo ofrece una descripción formal del modelo propuesto utilizando este formato.
 
 %%%%%%%%
-\section{Análisis de las carreras del transporte público con máquinas de estados finitos}
+\section{Análisis de los viajes del transporte público con máquinas de estados finitos}
 %%%%%%%%
 \label{S:modelo}
 
@@ -171,9 +161,9 @@ Luego de la iniciación inicia el progreso del viaje. Para entrar en el estado \
 
 \subsection{Modelo del progreso del viaje}
 
-El modelo del progreso del viaje es un proceso ``interior'' del modelo ``exterior'' del ciclo de vida del viaje, y ocurre durante el estado de \texttt{IN\_PROGRESS} del ciclo de vida del viaje. En realidad, se trata de cuatro procesos paralelos que ocurren de forma concurrente durante el progreso del viaje, cada uno con su propia máquina de estados finitos. La estructura de la representación de los procesos paralelos es la siguiente:
+El modelo del progreso del viaje es un proceso ``interior'' del modelo ``exterior'' del ciclo de vida del viaje, y ocurre durante el estado de \texttt{IN\_PROGRESS} del ciclo de vida del viaje. En realidad, se trata de cuatro procesos paralelos que ocurren de forma concurrente durante el progreso del viaje, cada uno con su propia máquina de estados finitos.
 
-Los cuatro procesos paralelos son: el proceso de relación con las paradas, el proceso de estado de ocupación del vehículo, el proceso de nivel de congestión vehicular y el proceso de adherencia al horario.
+Los cuatro procesos paralelos son: el proceso de relación con las paradas (en ruta, llegando, parado), el proceso de estado de ocupación del vehículo, el proceso de nivel de congestión vehicular y el proceso de adherencia al horario (retrasado, a tiempo, adelantado).
 
 \subsection{Trazas del viaje}
 
@@ -306,6 +296,10 @@ El modelo propuesto fue implementado en el sistema desarrollado por el Laborator
     \item El modelo permite la creación de visualizaciones de los datos de viaje en la forma de un ``gemelo digital'' que replica los estados internos del sistema. Esto sería particularmente útil y robusto a nivel operativo, porque habilitaría un control más preciso de parte de operadores humanos.
 \end{enumerate}
 
+
+\subsection*{Declaración de inteligencia artificial (IA) generativa y tecnologías asistidas por IA en el proceso de preparación de la ponencia}
+
+Durante la preparación de este trabajo, el autor utilizó GitHub Copilot para el formato en LaTeX del documento.  Después de utilizar esta herramienta/servicio, el autor revisó y editó el contenido según fuera necesario, y asume la plena responsabilidad del contenido de la ponencia publicada.
 
 % Este trabajo es parte del plan piloto del sistema de información del servicio de buses de la Universidad de Costa Rica, en desarrollo conjunto por el proyecto de investigación 322-C3-184 ``Análisis de datos abiertos de sistemas inteligentes de transporte público con herramientas de aprendizaje automático'' (2023 - 2026), el seminario de graduación de licenciatura ``Diseño de una arquitectura de referencia para un sistema inteligente de transporte público en Costa Rica'' (2022 - 2024) y el trabajo comunal universitario TC-691 ``Tropicalización de la tecnología'' (2018), todos de la Escuela de Ingeniería Eléctrica de la Universidad de Costa Rica, en conjunto con la Oficina de Servicios Generales (OSG) como operadora del servicio de buses, Radiográfica Costarricense (RACSA), empresa estatal de servicios de telecomunicaciones que colabora en la gestión de la conectividad con la red celular 5G, y el Banco Central de Costa Rica (BCCR) con La división SINPE-TP (Sistema Integrado de Pagos Electrónicos - Transporte Público) que implementa el pago electrónico en autobuses.
 

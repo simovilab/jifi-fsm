@@ -3,6 +3,7 @@
        version="1.0"
        initial="REQUESTED"
        datamodel="ecmascript">
+    <!-- Outer FSM: Run Lifecycle -->
     <state id="REQUESTED">
         <transition event="validate_run"  target="VALIDATED"/>
         <transition event="run_rejected"  target="CANCELED"/>
@@ -23,6 +24,7 @@
         <transition event="run_started" target="IN_PROGRESS"/>
         <transition event="cancel_run"  target="CANCELED"/>
     </state>
+    <!-- Inner FSM: Run In Progress -->
     <parallel id="IN_PROGRESS">
         <!-- Exits from the parallel "in progress" process -->
         <transition event="complete_run"      target="COMPLETED"/>

@@ -50,7 +50,7 @@
 
 % Diagramación de la página
 \RequirePackage{geometry}
-\geometry{left=21mm,right=21mm,top=21mm,bottom=21mm}
+\geometry{left=2.54cm,right=2.54cm,top=2.54cm,bottom=2.54cm}
 \RequirePackage{setspace}
 \onehalfspacing
 \RequirePackage{sectsty}
